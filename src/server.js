@@ -8,6 +8,8 @@ import { countTry, mayTry } from './tries.js';
 const port = Number(process.env.PORT ?? 3000);
 const lines = [];
 
+const log = (...words) => console.log(new Date().toTimeString().slice(0, 8), ...words);
+
 const safe = (text) => text.replace(/[&<>"]/g, (c) => '&#' + c.charCodeAt(0) + ';');
 
 const tokenOf = (request) => /(?:^|; )staff=([\w-]+)/.exec(request.headers.cookie ?? '')?.[1];
@@ -53,6 +55,7 @@ function staffAction(url, form, token) {
     if (!mayTry(name)) return {};
     const fits = pinFits(name, form.get('pin') ?? '');
     countTry(name, fits);
+    log('sign in', name, fits ? 'ok' : 'refused');
     if (!fits) return {};
     return { 'set-cookie': 'staff=' + openSession(name) + '; HttpOnly; SameSite=Strict; Path=/' };
   }
@@ -61,7 +64,9 @@ function staffAction(url, form, token) {
     return { 'set-cookie': 'staff=; Max-Age=0; Path=/' };
   }
   if (url === '/close') {
-    if (whoIs(token)) lines.length = 0;
+    const staff = whoIs(token);
+    log('close the tab', staff ? 'by ' + staff : 'refused, not signed in');
+    if (staff) lines.length = 0;
     return {};
   }
   return null;
