@@ -1,6 +1,7 @@
 /** Prices are in paise. */
 export const MENU = {
   chai: { name: 'Cutting chai', price: 1500 },
+  'chai-no-sugar': { name: 'Sugar-free chai', price: 1500 },
   samosa: { name: 'Samosa plate', price: 6000 },
   poha: { name: 'Poha', price: 4000 },
 };
