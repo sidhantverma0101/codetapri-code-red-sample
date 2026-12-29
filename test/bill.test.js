@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { billTotal, lineTotal, people, shares } from '../src/bill.js';
+import { billTotal, lineTotal, people, shares, splitEvenly } from '../src/bill.js';
 
 const TAB = [
   { by: 'Asha', item: 'chai', quantity: 2 },
@@ -25,6 +25,22 @@ test('each person owes what they ordered', () => {
     { name: 'Asha', amount: 9000 },
     { name: 'Ravi', amount: 4000 },
   ]);
+});
+
+test('an amount is split without losing a paisa', () => {
+  assert.deepEqual(splitEvenly(1000, 3), [334, 333, 333]);
+});
+
+test('a friend who only shares a plate is on the tab', () => {
+  const tab = [{ by: 'Asha', item: 'samosa', quantity: 1, sharedBy: ['Asha', 'Meera'] }];
+  assert.deepEqual(people(tab), ['Asha', 'Meera']);
+  assert.equal(shares(tab)[1].amount, 3000);
+});
+
+test('what everyone pays adds up to the bill', () => {
+  const tab = [...TAB, { by: 'Ravi', item: 'samosa', quantity: 2, sharedBy: ['Asha', 'Ravi', 'Meera'] }];
+  const paid = shares(tab).reduce((sum, share) => sum + share.amount, 0);
+  assert.equal(paid, billTotal(tab));
 });
 
 test('something that is not on the menu is refused', () => {

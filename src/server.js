@@ -18,6 +18,7 @@ const page = () => `<!doctype html>
   <label>Name <input name="by" required maxlength="20"></label>
   <label>Item <select name="item">${Object.entries(MENU).map(([id, { name }]) => `<option value="${id}">${name}</option>`).join('')}</select></label>
   <label>How many <input name="quantity" type="number" min="1" max="20" value="1" required></label>
+  <label>Shared by, with commas <input name="sharedBy" maxlength="120" placeholder="Asha, Ravi"></label>
   <button>Add to the tab</button>
 </form>
 <pre>${safe(receipt(lines))}</pre>
@@ -25,6 +26,8 @@ const page = () => `<!doctype html>
 
 function readLine(form) {
   const line = { by: form.get('by')?.trim(), item: form.get('item'), quantity: Number(form.get('quantity')) };
+  const names = [...new Set((form.get('sharedBy') ?? '').split(',').map((name) => name.trim()).filter(Boolean))];
+  if (names.length) line.sharedBy = names;
   const fine = line.by && Object.hasOwn(MENU, line.item ?? '') && Number.isInteger(line.quantity) && line.quantity > 0;
   return fine ? line : null;
 }
