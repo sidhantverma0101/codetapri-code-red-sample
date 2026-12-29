@@ -3,6 +3,7 @@ import { MENU } from './menu.js';
 import { receipt } from './receipt.js';
 import { closeSession, openSession, whoIs } from './sessions.js';
 import { pinFits } from './staff.js';
+import { countTry, mayTry } from './tries.js';
 
 const port = Number(process.env.PORT ?? 3000);
 const lines = [];
@@ -49,7 +50,10 @@ function readLine(form) {
 function staffAction(url, form, token) {
   if (url === '/sign-in') {
     const name = form.get('name') ?? '';
-    if (!pinFits(name, form.get('pin') ?? '')) return {};
+    if (!mayTry(name)) return {};
+    const fits = pinFits(name, form.get('pin') ?? '');
+    countTry(name, fits);
+    if (!fits) return {};
     return { 'set-cookie': 'staff=' + openSession(name) + '; HttpOnly; SameSite=Strict; Path=/' };
   }
   if (url === '/sign-out') {
