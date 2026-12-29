@@ -20,6 +20,7 @@ const page = () => `<!doctype html>
   <label>How many <input name="quantity" type="number" min="1" max="20" value="1" required></label>
   <button>Add to the tab</button>
 </form>
+<form method="post" action="/close"><button>Everyone has paid, close the tab</button></form>
 <pre>${safe(receipt(lines))}</pre>
 </html>`;
 
@@ -31,6 +32,10 @@ function readLine(form) {
 
 createServer(async (request, response) => {
   if (request.method === 'POST') {
+    if (request.url === '/close') {
+      lines.length = 0;
+      return response.writeHead(303, { location: '/' }).end();
+    }
     let body = '';
     for await (const chunk of request) body += chunk;
     const line = readLine(new URLSearchParams(body));
