@@ -49,7 +49,7 @@ function readLine(form) {
 /** Handles the staff buttons. Returns the headers for the way back to the page, or null for anything else. */
 function staffAction(url, form, token) {
   if (url === '/sign-in') {
-    const name = form.get('name') ?? '';
+    const name = (form.get('name') ?? '').trim().toLowerCase();
     if (!mayTry(name)) return {};
     const fits = pinFits(name, form.get('pin') ?? '');
     countTry(name, fits);
