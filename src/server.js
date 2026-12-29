@@ -5,6 +5,8 @@ import { receipt } from './receipt.js';
 const port = Number(process.env.PORT ?? 3000);
 const lines = [];
 
+const log = (...words) => console.log(new Date().toTimeString().slice(0, 8), ...words);
+
 const safe = (text) => text.replace(/[&<>"]/g, (c) => '&#' + c.charCodeAt(0) + ';');
 
 const page = () => `<!doctype html>
@@ -33,6 +35,7 @@ function readLine(form) {
 createServer(async (request, response) => {
   if (request.method === 'POST') {
     if (request.url === '/close') {
+      log('tab closed,', lines.length, 'lines');
       lines.length = 0;
       return response.writeHead(303, { location: '/' }).end();
     }
@@ -41,6 +44,7 @@ createServer(async (request, response) => {
     const line = readLine(new URLSearchParams(body));
     if (!line) return response.writeHead(400).end('Check the name, the item and how many.');
     lines.push(line);
+    log('added', line.quantity, line.item, 'by', line.by);
     return response.writeHead(303, { location: '/' }).end();
   }
   response.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }).end(page());
