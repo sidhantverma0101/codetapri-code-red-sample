@@ -1,6 +1,8 @@
 import { billTotal, lineTotal, shares } from './bill.js';
 import { MENU } from './menu.js';
 
+const byName = (a, b) => a.name.localeCompare(b.name);
+
 export const rupees = (paise) => '₹' + (paise / 100).toFixed(2);
 
 const row = (label, paise) => label.padEnd(28) + rupees(paise).padStart(10);
@@ -14,6 +16,6 @@ export function receipt(lines) {
     row('Total', billTotal(lines)),
     '',
     'Each person pays',
-    ...shares(lines).map((share) => row(share.name, share.amount)),
+    ...shares(lines).sort(byName).map((share) => row(share.name, share.amount)),
   ].join('\n');
 }
