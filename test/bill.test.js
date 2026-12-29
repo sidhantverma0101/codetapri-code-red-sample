@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { billTotal, lineTotal, people, shares } from '../src/bill.js';
+import { billTotal, itemCount, lineTotal, people, shares } from '../src/bill.js';
 
 const TAB = [
   { by: 'Asha', item: 'chai', quantity: 2 },
@@ -14,6 +14,11 @@ test('a line costs its price times how many', () => {
 
 test('the bill adds up every line', () => {
   assert.equal(billTotal(TAB), 13000);
+});
+
+test('items are counted, not lines', () => {
+  assert.equal(itemCount(TAB), 4);
+  assert.equal(itemCount([]), 0);
 });
 
 test('people are listed once each', () => {

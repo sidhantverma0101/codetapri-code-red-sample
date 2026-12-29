@@ -1,4 +1,4 @@
-import { billTotal, lineTotal, shares } from './bill.js';
+import { billTotal, itemCount, lineTotal, shares } from './bill.js';
 import { MENU } from './menu.js';
 
 export const rupees = (paise) => '₹' + (paise / 100).toFixed(2);
@@ -16,6 +16,7 @@ export function receipt(lines) {
   return [
     'TAPRI TAB',
     ...lines.map((line) => row(line.quantity + ' x ' + MENU[line.item].name, lineTotal(line))),
+    'Items: ' + itemCount(lines),
     row('Total', billTotal(lines)),
     '',
     'Each person pays',
