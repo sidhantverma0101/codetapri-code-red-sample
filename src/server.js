@@ -1,6 +1,7 @@
 import { createServer } from 'node:http';
+import { billTotal, lineTotal } from './bill.js';
 import { MENU } from './menu.js';
-import { receipt } from './receipt.js';
+import { receipt, rupees } from './receipt.js';
 
 const port = Number(process.env.PORT ?? 3000);
 const lines = [];
@@ -39,6 +40,7 @@ createServer(async (request, response) => {
     const line = readLine(new URLSearchParams(body));
     if (!line) return response.writeHead(400).end('Check the name, the item and how many.');
     lines.push(line);
+    console.log('added', line.quantity, line.item, 'by', line.by, rupees(lineTotal(line)), 'bill', rupees(billTotal(lines)));
     return response.writeHead(303, { location: '/' }).end();
   }
   response.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }).end(page());
